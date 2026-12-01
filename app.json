@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Tesco Design",
+    "slug": "tesco-design-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "tescodesign",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tescostructures.design"
+    },
+    "android": {
+      "package": "com.tescostructures.design",
+      "adaptiveIcon": {
+        "backgroundColor": "#1E1B4B"
+      }
+    },
+    "extra": {
+      "apiUrl": "https://backend-lsqq.onrender.com"
+    }
+  }
+}
