@@ -2,11 +2,13 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../auth/AuthContext';
 import { colors, radius } from '../theme';
 
 export default function MoreScreen({ navigation }) {
   const { user, isHead, logout } = useAuth();
+  const insets = useSafeAreaInsets();
   const headItems = [
     { key: 'TeamAccounts', label: 'Team Accounts', icon: 'person-add-outline', desc: 'Create & manage logins' },
   ];
@@ -19,7 +21,7 @@ export default function MoreScreen({ navigation }) {
   const initials = String(user?.name || '?').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 
   return (
-    <ScrollView style={styles.fill} contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+    <ScrollView style={styles.fill} contentContainerStyle={{ padding: 16, paddingBottom: 40 + insets.bottom }}>
       <View style={styles.headCard}>
         <View style={styles.avatar}><Text style={styles.avatarText}>{initials}</Text></View>
         <View style={{ flex: 1 }}>

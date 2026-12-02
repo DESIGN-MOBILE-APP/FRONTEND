@@ -2,11 +2,13 @@
 // Posts to /auth/users. Designation, Access Role and Account Status use the exact web options.
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AuthAPI } from '../api/endpoints';
 import { Card, Button, Field, Input, Chips, colors } from '../components/ui';
 import { DESIGNATIONS, ACCESS_ROLES, ACCOUNT_STATUS } from '../constants';
 
 export default function CreateAccountScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
@@ -37,7 +39,7 @@ export default function CreateAccountScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 + insets.bottom }}>
         <Card>
           <Field label="Full name" required><Input value={name} onChangeText={setName} placeholder="e.g. Yasar Arafath A" /></Field>
           <Field label="Email"><Input value={email} onChangeText={setEmail} placeholder="name@company.com" autoCapitalize="none" keyboardType="email-address" /></Field>

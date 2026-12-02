@@ -3,6 +3,8 @@
 // token is kept in AsyncStorage. No separate backend, no hardcoded data.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
 
 const ROOT = String(
   (Constants.expoConfig && Constants.expoConfig.extra && Constants.expoConfig.extra.apiUrl) ||
@@ -49,7 +51,7 @@ export async function api(path, { method = 'GET', body, auth = true, signal } = 
   return data;
 }
 
-// Multipart upload (attachments / design files). `files`: [{ name, uri, type, fileName }].
+// Multipart upload helper (kept for compatibility; most uploads go through uploadFileBase64).
 export async function upload(path, { fields = {}, files = [], field = 'files', method = 'POST' } = {}) {
   const form = new FormData();
   Object.entries(fields).forEach(([k, v]) => { if (v !== undefined && v !== null) form.append(k, typeof v === 'string' ? v : JSON.stringify(v)); });
@@ -65,8 +67,31 @@ export async function upload(path, { fields = {}, files = [], field = 'files', m
   return data;
 }
 
-// Authenticated file URL (for image preview / download via browser).
+// Upload file bytes to GridFS the SAME way the web app does: POST /api/files with base64.
+// Returns { fileId, name, type, size } — the fileId is then linked to a request/document.
+export async function uploadFileBase64({ uri, name, type, size, entity = '', entityId = '', uploadedBy = '' }) {
+  const dataBase64 = await FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 });
+  return api('/files', { method: 'POST', body: { entity, entityId, name, type: type || 'application/octet-stream', size: size || 0, uploadedBy, dataBase64 } });
+}
+
+// Authenticated file URL (token in query — used only as a last-resort fallback).
 export function fileUrl(fileId, { download = false } = {}) {
   const base = `${BASE}/files/${fileId}`;
   return memToken ? `${base}?token=${encodeURIComponent(memToken)}${download ? '&download=1' : ''}` : base;
+}
+
+// Download a GridFS file WITH the bearer header (the backend protects /files/:id), then open it
+// with the system viewer / share sheet. This is the reliable cross-platform way to view or save
+// an attachment on a device — Linking.openURL cannot send the auth header.
+export async function downloadAndOpenFile(fileId, name) {
+  if (!fileId) throw new ApiError('This attachment has no file to open.', 0);
+  const t = await getToken();
+  const safe = String(name || `file-${fileId}`).replace(/[^\w.\-]+/g, '_');
+  const target = `${FileSystem.cacheDirectory}${safe}`;
+  const res = await FileSystem.downloadAsync(`${BASE}/files/${fileId}`, target, {
+    headers: t ? { Authorization: `Bearer ${t}` } : {},
+  });
+  if (!res || res.status >= 400) throw new ApiError(`Could not download the file (${res ? res.status : 'no response'}).`, res ? res.status : 0);
+  if (await Sharing.isAvailableAsync()) { await Sharing.shareAsync(res.uri); return res.uri; }
+  throw new ApiError('Sharing is not available on this device.', 0);
 }

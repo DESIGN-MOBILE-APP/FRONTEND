@@ -2,6 +2,7 @@
 // pill badges & chips. Every screen composes these so the look stays consistent.
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, shadowMd, shadowLg, statusColor } from '../theme';
 
@@ -47,8 +48,9 @@ export function Chips({ options, value, onToggle, multi }) {
 }
 
 export function FAB({ icon = 'add', label, onPress }) {
+  const insets = useSafeAreaInsets();
   return (
-    <TouchableOpacity style={styles.fab} onPress={onPress} activeOpacity={0.85}>
+    <TouchableOpacity style={[styles.fab, { bottom: Math.max(insets.bottom, 10) + 14 }]} onPress={onPress} activeOpacity={0.85}>
       <Ionicons name={icon} size={20} color={colors.white} />
       {label ? <Text style={styles.fabText}>{label}</Text> : null}
     </TouchableOpacity>
@@ -128,9 +130,10 @@ export function KeyVal({ label, value }) {
 }
 
 export function RefreshScroll({ refreshing, onRefresh, children, contentStyle }) {
+  const insets = useSafeAreaInsets();
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }}
-      contentContainerStyle={[{ padding: spacing.lg, paddingBottom: 40 }, contentStyle]}
+      contentContainerStyle={[{ padding: spacing.lg, paddingBottom: 40 + insets.bottom }, contentStyle]}
       refreshControl={<RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}>
       {children}
     </ScrollView>

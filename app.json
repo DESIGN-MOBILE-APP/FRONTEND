@@ -6,14 +6,23 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "tescodesign",
+    "icon": "./assets/icon.png",
     "assetBundlePatterns": ["**/*"],
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1E1B4B"
+    },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.tescostructures.design"
+      "bundleIdentifier": "com.tescostructures.design",
+      "buildNumber": "1"
     },
     "android": {
       "package": "com.tescostructures.design",
+      "versionCode": 1,
       "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#1E1B4B"
       }
     },

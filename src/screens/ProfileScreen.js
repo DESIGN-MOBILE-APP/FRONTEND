@@ -2,12 +2,14 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Alert, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../auth/AuthContext';
 import { AuthAPI } from '../api/endpoints';
 import { Card, Button, Field, Input, KeyVal, SectionTitle, colors } from '../components/ui';
 
 export default function ProfileScreen() {
   const { user, isHead, logout, refreshUser } = useAuth();
+  const insets = useSafeAreaInsets();
   const [name, setName] = useState(user?.name || '');
   const [cur, setCur] = useState('');
   const [next, setNext] = useState('');
@@ -29,7 +31,7 @@ export default function ProfileScreen() {
 
   const initials = String(user?.name || '?').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <ScrollView style={styles.fill} contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+    <ScrollView style={styles.fill} contentContainerStyle={{ padding: 16, paddingBottom: 40 + insets.bottom }}>
       <View style={styles.headCard}>
         <View style={styles.avatar}><Text style={styles.avatarText}>{initials}</Text></View>
         <View style={{ flex: 1 }}>

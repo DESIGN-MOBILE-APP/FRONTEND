@@ -1,5 +1,5 @@
 // Endpoint helpers mapped 1:1 to the existing Design CRM REST API (/api/...). No new endpoints.
-import { api, upload } from './client';
+import { api, upload, uploadFileBase64 } from './client';
 
 const qs = (o = {}) => {
   const p = Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '');
@@ -25,6 +25,14 @@ export const StatsAPI = {
   team: () => api('/stats/team'),
 };
 
+// Files — GridFS store shared with the web app. Upload bytes (base64) to get a fileId, then
+// link that fileId to a request/document. list/remove mirror the web client.
+export const FilesAPI = {
+  upload: (file) => uploadFileBase64(file), // { uri, name, type, size, entity?, entityId? }
+  list: (entity, entityId) => api(`/files${qs({ entity, entityId })}`),
+  remove: (fileId) => api(`/files/${fileId}`, { method: 'DELETE' }),
+};
+
 export const RequestsAPI = {
   list: (params) => api(`/requests${qs(params)}`),
   mine: () => api('/requests/mine'),
@@ -39,8 +47,14 @@ export const RequestsAPI = {
   submit: (id, body) => api(`/requests/${id}/submit`, { method: 'POST', body }),
   addComment: (id, text) => api(`/requests/${id}/comments`, { method: 'POST', body: { text } }),
   saveRequirement: (id, body) => api(`/requests/${id}/requirement`, { method: 'PUT', body }),
+  // Link an already-uploaded file to the request (JSON { name, size, type, fileId }).
   addAttachment: (id, body) => api(`/requests/${id}/attachments`, { method: 'POST', body }),
-  uploadAttachment: (id, files) => upload(`/requests/${id}/attachments`, { field: 'files', files }),
+  // Full flow: push the bytes to GridFS, then link the returned fileId to the request —
+  // exactly what the web app does, so the attachment shows up on both platforms.
+  uploadAttachment: async (id, file) => {
+    const up = await uploadFileBase64({ ...file, entity: 'request', entityId: id });
+    return api(`/requests/${id}/attachments`, { method: 'POST', body: { name: up.name, size: up.size, type: up.type, fileId: up.fileId } });
+  },
   edit: (id, body) => api(`/requests/${id}/edit`, { method: 'PUT', body }),
   approve: (id, body) => api(`/requests/${id}/approve`, { method: 'POST', body }),
   reject: (id, body) => api(`/requests/${id}/reject`, { method: 'POST', body }),

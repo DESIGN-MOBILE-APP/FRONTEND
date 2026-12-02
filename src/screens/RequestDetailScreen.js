@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../auth/AuthContext';
 import { useApi } from '../hooks';
 import { RequestsAPI, DesignersAPI } from '../api/endpoints';
-import { fileUrl } from '../api/client';
+import { downloadAndOpenFile } from '../api/client';
 import { Card, Loader, ErrorView, Badge, Button, KeyVal, SectionTitle, RefreshScroll, colors } from '../components/ui';
 import { radius } from '../theme';
 
@@ -37,7 +37,10 @@ export default function RequestDetailScreen({ route, navigation }) {
     try { await RequestsAPI.addComment(id, comment.trim()); setComment(''); reload(); }
     catch (e) { Alert.alert('Could not send', e.message || ''); } finally { setBusy(false); }
   };
-  const openFile = async (f) => { Linking.openURL(fileUrl(f.fileId)).catch(() => Alert.alert('Could not open the file.')); };
+  const openFile = async (f) => {
+    try { await downloadAndOpenFile(f.fileId, f.name || f.fileName); }
+    catch (e) { Alert.alert('Could not open the file', e.message || 'Please try again.'); }
+  };
 
   if (loading && !data) return <View style={styles.fill}><Loader label="Loading request…" /></View>;
   if (error && !data) return <View style={styles.fill}><ErrorView error={error} onRetry={reload} /></View>;
